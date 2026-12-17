@@ -26,7 +26,7 @@ GNUTLS_FILE="$FEEDS_PATH/packages/libs/gnutls/Makefile"
 FIX "gnutls" "$GNUTLS_FILE" sed -i '/package.mk/a CONFIGURE_ARGS += --without-tpm2' "$GNUTLS_FILE"
 
 #修改argon主题字体和颜色
-ARGON_FILE="$PACKAGE_PATH/luci-theme-argon/luci-app-argon-config/root/etc/config/argon"
+ARGON_FILE="$PACKAGE_PATH/luci-theme-argon/root/etc/config/argon"
 FIX "theme-argon" "$ARGON_FILE" sed -i "s/primary '.*'/primary '#31a1a1'/g; s/'0.2'/'0.5'/g; s/'none'/'bing'/g; s/'600'/'normal'/g" "$ARGON_FILE"
 
 #修改aurora菜单式样
@@ -36,7 +36,7 @@ FIX "theme-aurora" "$AURORA_PATH" find "$AURORA_PATH" -type f -name '*.template'
 
 #修复TailScale配置文件冲突
 TAILSCALE_FILE="$FEEDS_PATH/packages/net/tailscale/Makefile"
-FIX "tailscale" "TAILSCALE_FILE" sed -i '/\/files/d' "$TAILSCALE_FILE"
+FIX "tailscale" "$TAILSCALE_FILE" sed -i '/\/files/d' "$TAILSCALE_FILE"
 
 #修改natmapt菜单位置
 NATMAPT_FILE="$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
