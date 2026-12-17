@@ -10,7 +10,7 @@ FIX() {
 	local GUARD=$2
 	shift 2
 
-	[ -d "$GUARD" ] || return 0
+	[ -d "$GUARD" ] || [ -f "$GUARD" ] || return 0
 
 	echo " "
 	if "$@"; then
@@ -21,20 +21,23 @@ FIX() {
 	fi
 }
 
+#关闭GnuTLS的TPM2自动探测，避免引入未声明的TSS2依赖
+GNUTLS_FILE="$FEEDS_PATH/packages/libs/gnutls/Makefile"
+FIX "gnutls" "$GNUTLS_FILE" sed -i '/package.mk/a CONFIGURE_ARGS += --without-tpm2' "$GNUTLS_FILE"
+
 #修改argon主题字体和颜色
-FIX "theme-argon" "$PACKAGE_PATH/luci-theme-argon" sed -i \
-	"s/primary '.*'/primary '#31a1a1'/g; s/'0.2'/'0.5'/g; s/'none'/'bing'/g; s/'600'/'normal'/g" \
-	"$PACKAGE_PATH/luci-theme-argon/luci-app-argon-config/root/etc/config/argon"
+ARGON_FILE="$PACKAGE_PATH/luci-theme-argon/luci-app-argon-config/root/etc/config/argon"
+FIX "theme-argon" "$ARGON_FILE" sed -i "s/primary '.*'/primary '#31a1a1'/g; s/'0.2'/'0.5'/g; s/'none'/'bing'/g; s/'600'/'normal'/g" "$ARGON_FILE"
 
 #修改aurora菜单式样
-FIX "theme-aurora" "$PACKAGE_PATH/luci-app-aurora-config" find \
-	"$PACKAGE_PATH/luci-app-aurora-config/root/usr/share/aurora/" -type f -name '*.template' -exec sed -i \
+AURORA_PATH="$PACKAGE_PATH/luci-app-aurora-config/root/usr/share/aurora"
+FIX "theme-aurora" "$AURORA_PATH" find "$AURORA_PATH" -type f -name '*.template' -exec sed -i \
 	"s/nav_type '.*'/nav_type 'dropdown'/g; s/struct_radius_base '.*'/struct_radius_base '0.125rem'/g" {} +
 
 #修复TailScale配置文件冲突
-FIX "tailscale" "$FEEDS_PATH/packages/net/tailscale" sed -i '/\/files/d' \
-	"$FEEDS_PATH/packages/net/tailscale/Makefile"
+TAILSCALE_FILE="$FEEDS_PATH/packages/net/tailscale/Makefile"
+FIX "tailscale" "TAILSCALE_FILE" sed -i '/\/files/d' "$TAILSCALE_FILE"
 
 #修改natmapt菜单位置
-FIX "natmapt" "$PACKAGE_PATH/luci-app-natmapt" sed -i "s/network/services/g" \
-	"$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
+NATMAPT_FILE="$PACKAGE_PATH/luci-app-natmapt/root/usr/share/luci/menu.d/luci-app-natmap.json"
+FIX "natmapt" "$NATMAPT_FILE" sed -i "s/network/services/g" "$NATMAPT_FILE"
